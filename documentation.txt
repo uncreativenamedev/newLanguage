@@ -1,0 +1,64 @@
+rough copy, badly needs editing.
+
+a main design goal has to be not to tie anything together too closely so that things can be easily changed.
+
+includeUniversal.h is included by defineUniversal (which also includes some headers that aren't universal to all builds, but are universal to certain builds).
+defineUniversal is included by all struct headers.
+where there are options depending on different builds for structs, a struct header contains all of the options inside of #if #elif preprocessor blocks, with the same name.
+struct header files are suffixed with _<struct>.
+all struct header files are ultimately included via hierarchy by program_struct.h.
+all structs are named in the format te_<Name>.
+program_struct.h is included by functionInterface.h, which contains the declarations for all of the interface functions.
+all interface functions are named in the format te_<related struct name>_interface_<function name>.
+all of the <struct name>_implementation_<implementation name>.h headers (eg. renderer_implementation_vulkan.h) include program_struct.h. These files contain the declarations of the implementation functions
+related to the struct of that name.
+all implementation functions are named in the format te_<related struct name>_implementation_<implementation type>_<function name>.
+all implementation source files include the header file related to that struct implementation.
+all implementation source files have the same names as their corresponding header files.
+functionImplementation.h uses define blocks to include the implementation header files required for each build.
+functionImplementation.h is included by functionInterface.h.
+all interface source files include functionInterface.h.
+all interface source files are named in the format <struct name>_interface_<implementation type>.c (if only one version of the interface exists, use "all").
+functionInterface.h is included by main.c.
+
+te_StateBase description:
+contains data needed across all states:
+te_StateBase (in stateBase_struct.h_ contains one te_Window. The implementation struct depends on if TE_RENDERER_2D_SOFTWARE 
+is set to use Winapi or Wayland, currently.
+
+te_Window description:
+contains data pertaining to the window implementation. Does not store data on the contents of the window (see the state structs and te_LoadedFile)
+
+te_OperatingSystem:
+stores a struct that stores data directly related to the operating system (in the case of the Windows implementation, for instance, it stores the hInstance for the program).
+
+te_LoadedFile description:
+stores data related to the implementation of a file while it's  loaded (as opposed to the saved representation in a file).
+For the general text area, it's divided up into blocks of uniform size (no reason to bother supporting kerning etc. here).
+for text, two types of fonts are supported, using only ascii (without kerning etc. as said before), bitmap fonts and vector fonts.
+How this works is it's an array of indices of characters in a font. Each row has a uniform length that is defined in the .gens settings file (see below)
+
+te_SavedFile description:
+representation of a file when it's saved to disk.
+
+te_StateWorkSelection description:
+selects between "Project", "Individual File(s)".
+
+text: "work selection":
+buttons: <left arrow> <option> <right arrow> options ("project", "individual file(s)")
+
+te_MenuButton description:
+for the menus, each button has a base size which is usually based on the size of its content, plus padding.
+Any border occupies spoace im the padding.
+
+te_TextArea description:
+States that need this have two instances of it, one for each text work area. It's an origin point in the te_LoadedFile array and a height and width that depend on the text area size.
+
+.ides format:
+contains sets of settings used for individual projects.
+<fill in later>
+
+.gens format:
+contains settings used in general for any type of work.
+u8 editorFontIndex (index of font witin the a.font file for the editor).
+u64 editorLineMaxLength (max length of each line in a text file).

@@ -1,0 +1,15 @@
+1) finish window.
+a) complete WM_PAINT.
+b) complete input struct.
+c) initialise window.
+d) write main loop.
+e) properly destroy all resources.
+f) remove states, just have it start empty.
+
+Future:
+a) instead of project state and individual file state and select state, just start with no file open and the ability to
+create new files and projects and add files to projects.
+a project should store the paths of all of its files in its own file, and all files when loaded in store their paths, but
+not when saved.
+
+for this, use keydown and keyup etc., but for a game use wm_input etc.
