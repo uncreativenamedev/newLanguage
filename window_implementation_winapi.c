@@ -10,7 +10,7 @@ HBITMAP te_window_implementation_winapi_bitmapHandleSetup(struct te_Program* pro
 	bitmapInfo.bmiHeader.biPlanes = 1;
 	bitmapInfo.bmiHeader.biBitCount = 32;
 	bitmapInfo.bmiHeader.biCompression = BI_RGB;
-	return CreateDIBSection(program->window.frontBufferDeviceContextHandle, &bitmapInfo, DIB_RGB_COLORS, (void**)program->window.bitmap, NULL, 0);
+	return CreateDIBSection(program->window.frontBufferDeviceContextHandle, &bitmapInfo, DIB_RGB_COLORS, (void**)&program->window.bitmap, NULL, 0);
 }
 
 LRESULT CALLBACK te_window_implementation_winapi_wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
@@ -30,6 +30,22 @@ LRESULT CALLBACK te_window_implementation_winapi_wndProc(HWND hwnd, UINT msg, WP
 			case VK_ESCAPE:
 				DestroyWindow(program->window.windowHandle);
 				break;
+			case 'X':
+#if TE_TEST_STATUS == TE_TEST_ENABLED
+				for (size_t currentElement = 0; currentElement < 3456000; ++currentElement) {
+					program->window.bitmap[currentElement] = 0b11111111'11111111'11111111'11111111;
+				}
+				InvalidateRect(program->window.windowHandle, NULL, FALSE);
+#endif
+				break;
+			case 'C':
+#if TE_TEST_STATUS == TE_TEST_ENABLED
+				for (size_t currentElement = 0; currentElement < 3456000; currentElement += 4) {
+					program->window.bitmap[currentElement] = 0b11111111'00000000'10011111'11111111;
+				}
+				InvalidateRect(program->window.windowHandle, NULL, FALSE);
+#endif
+				break;
 			}
 			break;
 		case WM_CREATE:
@@ -38,6 +54,8 @@ LRESULT CALLBACK te_window_implementation_winapi_wndProc(HWND hwnd, UINT msg, WP
 			program->window.currentBitmapHandle = te_window_implementation_winapi_bitmapHandleSetup(program);
 			if (program->window.currentBitmapHandle == NULL)
 				program->errorValue = TE_ERROR_WINDOW_WINDOWS_CREATE_CURRENT_BITMAP_HANDLE;
+			else
+				program->window.previousBitmapHandle = (HBITMAP)SelectObject(program->window.backBufferDeviceContextHandle, program->window.currentBitmapHandle);
 			break;
 		case WM_DESTROY:
 			ReleaseDC(program->window.windowHandle, program->window.frontBufferDeviceContextHandle);

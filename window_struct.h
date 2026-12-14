@@ -9,7 +9,7 @@ struct te_Window {
 	HDC backBufferDeviceContextHandle;
 	HBITMAP currentBitmapHandle;
 	HBITMAP previousBitmapHandle;
-	uint32_t bitmap[3456000]; //covers a window that takes up 1 2/3 1920*1080 displays
+	uint32_t* bitmap; //pointer to windows bitmap that covers a window that takes up 1 2/3 1920*1080 displays. ie 3200 * 1080 = 3456000
 };
 #elif TE_RENDERER_2D_SOFTWARE == TE_RENDERER_2D_SOFTWARE_WAYLAND
 

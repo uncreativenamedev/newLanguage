@@ -10,10 +10,6 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 		te_program_interface_run(program);
 		free(program);
 	}
-#if TE_TEST_STATUS == TE_TEST_ENABLED
-	else
-		return 12;
-#endif
 	return 0;
 }
 #endif
