@@ -40,7 +40,7 @@ LRESULT CALLBACK te_window_implementation_winapi_wndProc(HWND hwnd, UINT msg, WP
 				break;
 			case 'C':
 #if TE_TEST_STATUS == TE_TEST_ENABLED
-				for (size_t currentElement = 0; currentElement < 3456000; currentElement += 4) {
+				for (size_t currentElement = 0; currentElement < 3456000; ++currentElement) {
 					program->window.bitmap[currentElement] = 0b11111111'00000000'10011111'11111111;
 				}
 				InvalidateRect(program->window.windowHandle, NULL, FALSE);
